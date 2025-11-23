@@ -17,9 +17,10 @@ dotenv.config();
 const app = express();
 const server = http.createServer(app);
 
+// ==== CORS: allow all for demo ====
 app.use(
   cors({
-    origin: "*",
+    origin: "*", // any frontend can call this API
   })
 );
 
@@ -40,7 +41,6 @@ mongoose
   .then(() => console.log("MongoDB connected"))
   .catch((err) => console.error("MongoDB error", err));
 
-// Middleware
 app.use(express.json());
 app.use(cookieParser());
 
