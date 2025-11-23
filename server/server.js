@@ -17,16 +17,22 @@ dotenv.config();
 const app = express();
 const server = http.createServer(app);
 
+app.use(
+  cors({
+    origin: "*",
+  })
+);
+
+// Socket.io with open CORS
 const io = new Server(server, {
   cors: {
-    origin: allowedOrigins,
+    origin: "*",
     methods: ["GET", "POST"],
   },
 });
 
-
 // Simple in-memory storage for room messages (not in DB)
-const roomMessages = {}; // { roomKey: [ { from, text, createdAt } ] }
+const roomMessages = {}; // { room:<id>: [ { from, text, createdAt, id } ] }
 
 // DB connection
 mongoose
@@ -35,22 +41,6 @@ mongoose
   .catch((err) => console.error("MongoDB error", err));
 
 // Middleware
-const allowedOrigins = [
-  process.env.CLIENT_URL,
-  "http://localhost:5173",
-].filter(Boolean);
-
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true); // mobile apps / curl
-      if (allowedOrigins.includes(origin)) return callback(null, true);
-      return callback(new Error("Not allowed by CORS: " + origin));
-    },
-    credentials: true,
-  })
-);
-
 app.use(express.json());
 app.use(cookieParser());
 
